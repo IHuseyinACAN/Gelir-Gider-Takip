@@ -1,7 +1,7 @@
 {
-  "name": "Gelir & Gider",
-  "short_name": "Gelir Gider",
-  "description": "Sade ve minimalist kişisel gelir gider takip uygulaması.",
+  "name": "Borç & Ödeme",
+  "short_name": "Borç Ödeme",
+  "description": "Sade ve minimalist kişisel borç ve ödeme takip uygulaması.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

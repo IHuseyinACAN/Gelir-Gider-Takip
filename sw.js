@@ -1,4 +1,4 @@
-const CACHE_NAME = "sade-gelir-gider-v2";
+const CACHE_NAME = "sade-borc-odeme-v1";
 const ASSETS = [
   "./",
   "./index.html",

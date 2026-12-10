@@ -7,9 +7,9 @@
   <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
-  <meta name="apple-mobile-web-app-title" content="Gelir Gider" />
-  <meta name="description" content="Sade ve minimalist kişisel gelir gider takip uygulaması." />
-  <title>Gelir &amp; Gider</title>
+  <meta name="apple-mobile-web-app-title" content="Borç Ödeme" />
+  <meta name="description" content="Sade ve minimalist kişisel borç ve ödeme takip uygulaması." />
+  <title>Borç &amp; Ödeme</title>
   <link rel="manifest" href="manifest.json" />
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
   <link rel="apple-touch-icon" href="icons/icon-192.png" />
@@ -18,56 +18,56 @@
 <body>
   <main class="app">
     <header class="app-header">
-      <h1 class="app-title">Gelir &amp; Gider</h1>
+      <h1 class="app-title">Borç &amp; Ödeme</h1>
       <span class="tx-count" id="tx-count" aria-live="polite">0 kayıt</span>
     </header>
 
     <!-- Üst Özet Kartı -->
-    <section class="card summary-card" aria-label="Bakiye Özeti">
+    <section class="card summary-card" aria-label="Borç Özeti">
       <div class="balance-block">
-        <span class="label">Net Bakiye</span>
-        <strong class="balance-value" id="net-balance">₺0,00</strong>
+        <span class="label">Kalan Borç</span>
+        <strong class="balance-value" id="remaining-debt">₺0,00</strong>
       </div>
       <div class="summary-divider" aria-hidden="true"></div>
       <div class="summary-grid">
         <div class="summary-item">
           <span class="label">
-            <span class="dot dot-income" aria-hidden="true"></span>
-            Toplam Gelir
+            <span class="dot dot-debt" aria-hidden="true"></span>
+            Toplam Borç
           </span>
-          <strong class="summary-value income" id="total-income">₺0,00</strong>
+          <strong class="summary-value debt" id="total-debt">₺0,00</strong>
         </div>
         <div class="summary-item">
           <span class="label">
-            <span class="dot dot-expense" aria-hidden="true"></span>
-            Toplam Gider
+            <span class="dot dot-payment" aria-hidden="true"></span>
+            Toplam Ödeme
           </span>
-          <strong class="summary-value expense" id="total-expense">₺0,00</strong>
+          <strong class="summary-value payment" id="total-payment">₺0,00</strong>
         </div>
       </div>
     </section>
 
     <!-- İşlem Ekleme Formu -->
-    <section class="card form-card" aria-label="Yeni İşlem Ekle">
+    <section class="card form-card" aria-label="Yeni Kayıt Ekle">
       <form id="tx-form" novalidate>
-        <div class="segmented" role="radiogroup" aria-label="İşlem Türü">
+        <div class="segmented" role="radiogroup" aria-label="Kayıt Türü">
           <button
             type="button"
             class="seg-btn active"
-            data-type="expense"
+            data-type="debt"
             role="radio"
             aria-checked="true"
           >
-            Gider
+            Borç
           </button>
           <button
             type="button"
             class="seg-btn"
-            data-type="income"
+            data-type="payment"
             role="radio"
             aria-checked="false"
           >
-            Gelir
+            Ödeme
           </button>
         </div>
 
@@ -94,7 +94,7 @@
               id="title-input"
               name="title"
               type="text"
-              placeholder="Örn: Market, Maaş..."
+              placeholder="Örn: Kredi kartı, Kira..."
               maxlength="80"
               autocomplete="off"
               required
@@ -119,19 +119,19 @@
         <p class="form-error" id="form-error" role="alert" hidden></p>
 
         <button type="submit" class="submit-btn" id="submit-btn">
-          Gider Ekle
+          Borç Ekle
         </button>
       </form>
     </section>
 
     <!-- İşlem Listesi -->
-    <section class="list-section" aria-label="İşlem Geçmişi">
+    <section class="list-section" aria-label="Kayıt Geçmişi">
       <div class="list-header">
-        <h2 class="section-title">İşlemler</h2>
-        <div class="filter-pills" role="tablist" aria-label="İşlem Filtresi">
+        <h2 class="section-title">Kayıtlar</h2>
+        <div class="filter-pills" role="tablist" aria-label="Kayıt Filtresi">
           <button type="button" class="pill active" data-filter="all" role="tab" aria-selected="true">Tümü</button>
-          <button type="button" class="pill" data-filter="income" role="tab" aria-selected="false">Gelir</button>
-          <button type="button" class="pill" data-filter="expense" role="tab" aria-selected="false">Gider</button>
+          <button type="button" class="pill" data-filter="debt" role="tab" aria-selected="false">Borç</button>
+          <button type="button" class="pill" data-filter="payment" role="tab" aria-selected="false">Ödeme</button>
         </div>
       </div>
 
@@ -139,7 +139,7 @@
 
       <div class="empty-state" id="empty-state" hidden>
         <p class="empty-title">Henüz kayıt yok</p>
-        <p class="empty-sub">Yukarıdan ilk gelir veya giderinizi ekleyebilirsiniz.</p>
+        <p class="empty-sub">Yukarıdan ilk borç veya ödeme kaydınızı ekleyebilirsiniz.</p>
       </div>
     </section>
 

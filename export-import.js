@@ -69,8 +69,8 @@
       const lv = new DataView(localHeader);
       lv.setUint32(0, 0x04034b50, true);
       lv.setUint16(4, 20, true);
-      lv.setUint16(6, 0x0800, true); // UTF-8
-      lv.setUint16(8, 0, true); // STORE
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
       lv.setUint16(10, 0, true);
       lv.setUint16(12, 0x5421, true);
       lv.setUint32(14, crc, true);
@@ -163,11 +163,11 @@
     const rows = [];
 
     rows.push(
-      `<row r="1">${strCell(0, 1, "Gelir & Gider Raporu", 1)}${strCell(1, 1, formatFullDate(new Date().toISOString()), 0)}</row>`
+      `<row r="1">${strCell(0, 1, "Borç & Ödeme Raporu", 1)}${strCell(1, 1, formatFullDate(new Date().toISOString()), 0)}</row>`
     );
 
     rows.push(
-      `<row r="2">${strCell(0, 2, "Net Bakiye", 1)}${numCell(1, 2, totals.net, 2)}${strCell(2, 2, "Toplam Gelir", 1)}${numCell(3, 2, totals.income, 2)}${strCell(4, 2, "Toplam Gider", 1)}${numCell(5, 2, totals.expense, 2)}</row>`
+      `<row r="2">${strCell(0, 2, "Kalan Borç", 1)}${numCell(1, 2, totals.remaining, 2)}${strCell(2, 2, "Toplam Borç", 1)}${numCell(3, 2, totals.debt, 2)}${strCell(4, 2, "Toplam Ödeme", 1)}${numCell(5, 2, totals.payment, 2)}</row>`
     );
 
     rows.push(
@@ -176,8 +176,9 @@
 
     transactions.forEach((tx, idx) => {
       const r = idx + 5;
-      const signedAmount = tx.type === "income" ? tx.amount : -tx.amount;
-      const typeLabel = tx.type === "income" ? "Gelir" : "Gider";
+      const isPayment = tx.type === "payment";
+      const signedAmount = isPayment ? -tx.amount : tx.amount;
+      const typeLabel = isPayment ? "Ödeme" : "Borç";
       rows.push(
         `<row r="${r}">${strCell(0, r, formatFullDate(tx.createdAt))}${strCell(1, r, typeLabel)}${strCell(2, r, tx.title)}${strCell(3, r, tx.note || "")}${numCell(4, r, signedAmount, 2)}</row>`
       );
@@ -238,7 +239,7 @@
     const workbookXml =
       `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>` +
       `<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">` +
-      `<sheets><sheet name="Gelir Gider" sheetId="1" r:id="rId1"/></sheets>` +
+      `<sheets><sheet name="Borç Ödeme" sheetId="1" r:id="rId1"/></sheets>` +
       `</workbook>`;
 
     const workbookRelsXml =
@@ -257,7 +258,7 @@
       { name: "xl/worksheets/sheet1.xml", content: sheetXml },
     ]);
 
-    downloadBlob(blob, `gelir-gider-${dateStamp()}.xlsx`);
+    downloadBlob(blob, `borc-odeme-${dateStamp()}.xlsx`);
   }
 
   function wrapLines(ctx, text, maxWidth) {
@@ -306,7 +307,6 @@
 
     const pageCount = pages.length;
     const pageIds = [];
-    // Object layout: 1 = Catalog, 2 = Pages, then 3 objects per page (Page, Content, Image)
     for (let i = 0; i < pageCount; i++) {
       pageIds.push(3 + i * 3);
     }
@@ -409,10 +409,9 @@
     let { canvas, ctx } = createPage(pageNum);
     let y = 96;
 
-    // Header
     ctx.fillStyle = "#18181B";
     ctx.font = `700 42px ${fontStack}`;
-    ctx.fillText("Gelir & Gider Raporu", margin, y);
+    ctx.fillText("Borç & Ödeme Raporu", margin, y);
 
     ctx.fillStyle = "#71717A";
     ctx.font = `400 22px ${fontStack}`;
@@ -423,25 +422,24 @@
     );
     y += 72;
 
-    // Summary boxes
     const boxGap = 20;
     const boxW = (contentW - boxGap * 2) / 3;
     const boxH = 108;
     const summaryBoxes = [
       {
-        label: "Net Bakiye",
-        value: currencyFormatter.format(totals.net),
-        color: totals.net > 0 ? "#15803D" : totals.net < 0 ? "#B91C1C" : "#18181B",
+        label: "Kalan Borç",
+        value: currencyFormatter.format(totals.remaining),
+        color: totals.remaining > 0 ? "#B91C1C" : transactions.length > 0 ? "#15803D" : "#18181B",
       },
       {
-        label: "Toplam Gelir",
-        value: currencyFormatter.format(totals.income),
-        color: "#15803D",
-      },
-      {
-        label: "Toplam Gider",
-        value: currencyFormatter.format(totals.expense),
+        label: "Toplam Borç",
+        value: currencyFormatter.format(totals.debt),
         color: "#B91C1C",
+      },
+      {
+        label: "Toplam Ödeme",
+        value: currencyFormatter.format(totals.payment),
+        color: "#15803D",
       },
     ];
 
@@ -497,10 +495,10 @@
         ctx.font = `400 20px ${fontStack}`;
         ctx.fillText(formatFullDate(tx.createdAt), margin + 16, y + 26);
 
-        const isIncome = tx.type === "income";
-        ctx.fillStyle = isIncome ? "#15803D" : "#B91C1C";
+        const isPayment = tx.type === "payment";
+        ctx.fillStyle = isPayment ? "#15803D" : "#B91C1C";
         ctx.font = `600 21px ${fontStack}`;
-        ctx.fillText(isIncome ? "Gelir" : "Gider", margin + 230, y + 26);
+        ctx.fillText(isPayment ? "Ödeme" : "Borç", margin + 230, y + 26);
 
         let textY = y + 26;
         ctx.fillStyle = "#18181B";
@@ -520,10 +518,10 @@
           }
         }
 
-        ctx.fillStyle = isIncome ? "#15803D" : "#B91C1C";
+        ctx.fillStyle = isPayment ? "#15803D" : "#B91C1C";
         ctx.font = `700 23px ${fontStack}`;
         ctx.textAlign = "right";
-        const sign = isIncome ? "+" : "-";
+        const sign = isPayment ? "-" : "+";
         ctx.fillText(
           `${sign}${currencyFormatter.format(tx.amount)}`,
           W - margin - 16,
@@ -549,19 +547,19 @@
     });
 
     const pdfBlob = buildPdfFromJpegs(pages);
-    downloadBlob(pdfBlob, `gelir-gider-raporu-${dateStamp()}.pdf`);
+    downloadBlob(pdfBlob, `borc-odeme-raporu-${dateStamp()}.pdf`);
   }
 
   async function shareTransactionsJson(transactions) {
     const payload = {
-      app: "sade-gelir-gider",
+      app: "sade-borc-odeme",
       version: 1,
       exportedAt: new Date().toISOString(),
       transactions,
     };
 
     const jsonText = JSON.stringify(payload, null, 2);
-    const filename = `gelir-gider-kayitlari-${dateStamp()}.json`;
+    const filename = `borc-odeme-kayitlari-${dateStamp()}.json`;
     const blob = new Blob([jsonText], { type: "application/json" });
 
     if (typeof File === "function" && navigator.canShare) {
@@ -569,8 +567,8 @@
       if (navigator.canShare({ files: [file] })) {
         try {
           await navigator.share({
-            title: "Gelir & Gider Kayıtları",
-            text: `${transactions.length} adet gelir/gider kaydı`,
+            title: "Borç & Ödeme Kayıtları",
+            text: `${transactions.length} adet borç/ödeme kaydı`,
             files: [file],
           });
           return "shared";
@@ -607,7 +605,7 @@
     const valid = [];
     for (const item of list) {
       if (!item || typeof item !== "object") continue;
-      if (item.type !== "income" && item.type !== "expense") continue;
+      if (item.type !== "debt" && item.type !== "payment") continue;
 
       const amount = Number(item.amount);
       if (!Number.isFinite(amount) || amount <= 0) continue;
@@ -643,7 +641,7 @@
     return valid;
   }
 
-  global.GelirGiderIO = {
+  global.BorcOdemeIO = {
     exportTransactionsXlsx,
     exportTransactionsPdf,
     shareTransactionsJson,

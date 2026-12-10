@@ -1,4 +1,4 @@
-const STORAGE_KEY = "sade_gelir_gider_v1";
+const STORAGE_KEY = "sade_borc_odeme_v1";
 
 const currencyFormatter = new Intl.NumberFormat("tr-TR", {
   style: "currency",
@@ -18,7 +18,7 @@ const dateFormatter = new Intl.DateTimeFormat("tr-TR", {
 });
 
 const state = {
-  type: "expense",
+  type: "debt",
   filter: "all",
   transactions: loadTransactions(),
   lastDeleted: null,
@@ -27,9 +27,9 @@ const state = {
 
 const els = {
   txCount: document.getElementById("tx-count"),
-  netBalance: document.getElementById("net-balance"),
-  totalIncome: document.getElementById("total-income"),
-  totalExpense: document.getElementById("total-expense"),
+  remainingDebt: document.getElementById("remaining-debt"),
+  totalDebt: document.getElementById("total-debt"),
+  totalPayment: document.getElementById("total-payment"),
   form: document.getElementById("tx-form"),
   typeButtons: document.querySelectorAll(".seg-btn"),
   amountInput: document.getElementById("amount-input"),
@@ -73,7 +73,6 @@ function parseAmount(raw) {
   const cleaned = raw.trim().replace(/\s+/g, "");
   if (!cleaned) return NaN;
 
-  // Handle Turkish (1.250,50) and dot-decimal (1250.50) inputs cleanly
   let normalized = cleaned;
   const hasComma = cleaned.includes(",");
   const hasDot = cleaned.includes(".");
@@ -129,7 +128,7 @@ function setType(type) {
     btn.classList.toggle("active", active);
     btn.setAttribute("aria-checked", String(active));
   });
-  els.submitBtn.textContent = type === "income" ? "Gelir Ekle" : "Gider Ekle";
+  els.submitBtn.textContent = type === "payment" ? "Ödeme Ekle" : "Borç Ekle";
 }
 
 function setFilter(filter) {
@@ -143,34 +142,35 @@ function setFilter(filter) {
 }
 
 function computeTotals() {
-  let income = 0;
-  let expense = 0;
+  let debt = 0;
+  let payment = 0;
 
   for (const tx of state.transactions) {
-    if (tx.type === "income") {
-      income += tx.amount;
+    if (tx.type === "payment") {
+      payment += tx.amount;
     } else {
-      expense += tx.amount;
+      debt += tx.amount;
     }
   }
 
-  const net = Math.round((income - expense) * 100) / 100;
+  const remaining = Math.round((debt - payment) * 100) / 100;
   return {
-    income: Math.round(income * 100) / 100,
-    expense: Math.round(expense * 100) / 100,
-    net,
+    debt: Math.round(debt * 100) / 100,
+    payment: Math.round(payment * 100) / 100,
+    remaining,
   };
 }
 
 function renderSummary() {
-  const { income, expense, net } = computeTotals();
+  const { debt, payment, remaining } = computeTotals();
 
-  els.totalIncome.textContent = currencyFormatter.format(income);
-  els.totalExpense.textContent = currencyFormatter.format(expense);
-  els.netBalance.textContent = currencyFormatter.format(net);
+  els.totalDebt.textContent = currencyFormatter.format(debt);
+  els.totalPayment.textContent = currencyFormatter.format(payment);
+  els.remainingDebt.textContent = currencyFormatter.format(remaining);
 
-  els.netBalance.classList.toggle("positive", net > 0);
-  els.netBalance.classList.toggle("negative", net < 0);
+  const hasRecords = state.transactions.length > 0;
+  els.remainingDebt.classList.toggle("owing", remaining > 0);
+  els.remainingDebt.classList.toggle("cleared", hasRecords && remaining <= 0);
 
   const count = state.transactions.length;
   els.txCount.textContent = `${count} kayıt`;
@@ -197,7 +197,8 @@ function createTransactionElement(tx) {
 
   const date = document.createElement("span");
   date.className = "tx-date";
-  date.textContent = formatDateLabel(tx.createdAt);
+  const typeLabel = tx.type === "payment" ? "Ödeme" : "Borç";
+  date.textContent = `${typeLabel} · ${formatDateLabel(tx.createdAt)}`;
   main.appendChild(date);
 
   const right = document.createElement("div");
@@ -205,7 +206,7 @@ function createTransactionElement(tx) {
 
   const amount = document.createElement("span");
   amount.className = `tx-amount ${tx.type}`;
-  const sign = tx.type === "income" ? "+" : "-";
+  const sign = tx.type === "payment" ? "-" : "+";
   amount.textContent = `${sign}${currencyFormatter.format(tx.amount)}`;
 
   const delBtn = document.createElement("button");
@@ -308,7 +309,7 @@ function handleFormSubmit(event) {
 
   const title = els.titleInput.value.trim();
   if (!title) {
-    showError("Lütfen bu işlemin ne olduğunu yazın.");
+    showError("Lütfen bu kaydın ne için olduğunu yazın.");
     els.titleInput.focus();
     return;
   }
@@ -352,7 +353,7 @@ function handleExportXlsx() {
     showToast("Dışa aktarılacak kayıt yok");
     return;
   }
-  window.GelirGiderIO.exportTransactionsXlsx(state.transactions, computeTotals());
+  window.BorcOdemeIO.exportTransactionsXlsx(state.transactions, computeTotals());
   showToast("Excel dosyası indirildi");
 }
 
@@ -361,7 +362,7 @@ function handleExportPdf() {
     showToast("Dışa aktarılacak kayıt yok");
     return;
   }
-  window.GelirGiderIO.exportTransactionsPdf(
+  window.BorcOdemeIO.exportTransactionsPdf(
     state.transactions,
     computeTotals(),
     currencyFormatter
@@ -374,7 +375,7 @@ async function handleShareJson() {
     showToast("Paylaşılacak kayıt yok");
     return;
   }
-  const result = await window.GelirGiderIO.shareTransactionsJson(state.transactions);
+  const result = await window.BorcOdemeIO.shareTransactionsJson(state.transactions);
   if (result === "downloaded") {
     showToast("Kayıt dosyası indirildi");
   } else if (result === "shared") {
@@ -389,7 +390,7 @@ async function handleImportFileChange(event) {
 
   try {
     const rawText = await file.text();
-    const imported = window.GelirGiderIO.parseImportedJson(rawText);
+    const imported = window.BorcOdemeIO.parseImportedJson(rawText);
     const existingIds = new Set(state.transactions.map((tx) => tx.id));
 
     let addedCount = 0;
@@ -437,7 +438,7 @@ function init() {
   els.importJsonBtn.addEventListener("click", () => els.importFileInput.click());
   els.importFileInput.addEventListener("change", handleImportFileChange);
 
-  setType("expense");
+  setType("debt");
   renderAll();
   registerServiceWorker();
 }

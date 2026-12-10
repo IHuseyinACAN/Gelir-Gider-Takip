@@ -5,10 +5,10 @@
   --border: #e6e6e1;
   --text: #18181b;
   --text-muted: #71717a;
-  --income: #15803d;
-  --income-soft: #dcfce7;
-  --expense: #b91c1c;
-  --expense-soft: #fee2e2;
+  --payment: #15803d;
+  --payment-soft: #dcfce7;
+  --debt: #b91c1c;
+  --debt-soft: #fee2e2;
   --accent: #18181b;
   --accent-text: #ffffff;
   --radius-lg: 18px;
@@ -25,10 +25,10 @@
     --border: #2c2c32;
     --text: #f4f4f5;
     --text-muted: #a1a1aa;
-    --income: #4ade80;
-    --income-soft: rgba(74, 222, 128, 0.14);
-    --expense: #f87171;
-    --expense-soft: rgba(248, 113, 113, 0.14);
+    --payment: #4ade80;
+    --payment-soft: rgba(74, 222, 128, 0.14);
+    --debt: #f87171;
+    --debt-soft: rgba(248, 113, 113, 0.14);
     --accent: #f4f4f5;
     --accent-text: #111113;
     --shadow: 0 1px 3px rgba(0, 0, 0, 0.3);
@@ -123,12 +123,12 @@ body {
   line-height: 1.15;
 }
 
-.balance-value.positive {
-  color: var(--income);
+.balance-value.cleared {
+  color: var(--payment);
 }
 
-.balance-value.negative {
-  color: var(--expense);
+.balance-value.owing {
+  color: var(--debt);
 }
 
 .summary-divider {
@@ -155,12 +155,12 @@ body {
   display: inline-block;
 }
 
-.dot-income {
-  background: var(--income);
+.dot-debt {
+  background: var(--debt);
 }
 
-.dot-expense {
-  background: var(--expense);
+.dot-payment {
+  background: var(--payment);
 }
 
 .summary-value {
@@ -169,12 +169,12 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
-.summary-value.income {
-  color: var(--income);
+.summary-value.debt {
+  color: var(--debt);
 }
 
-.summary-value.expense {
-  color: var(--expense);
+.summary-value.payment {
+  color: var(--payment);
 }
 
 /* Form Kartı */
@@ -207,15 +207,15 @@ body {
   transition: background-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
-.seg-btn.active[data-type="expense"] {
+.seg-btn.active[data-type="debt"] {
   background: var(--surface);
-  color: var(--expense);
+  color: var(--debt);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
-.seg-btn.active[data-type="income"] {
+.seg-btn.active[data-type="payment"] {
   background: var(--surface);
-  color: var(--income);
+  color: var(--payment);
   box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
 }
 
@@ -295,7 +295,7 @@ body {
 .form-error {
   margin: 0;
   font-size: 0.8125rem;
-  color: var(--expense);
+  color: var(--debt);
 }
 
 .submit-btn {
@@ -431,12 +431,12 @@ body {
   white-space: nowrap;
 }
 
-.tx-amount.income {
-  color: var(--income);
+.tx-amount.debt {
+  color: var(--debt);
 }
 
-.tx-amount.expense {
-  color: var(--expense);
+.tx-amount.payment {
+  color: var(--payment);
 }
 
 .delete-btn {
@@ -458,7 +458,7 @@ body {
 
 .delete-btn:hover {
   background: var(--surface-muted);
-  color: var(--expense);
+  color: var(--debt);
 }
 
 .empty-state {
