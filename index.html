@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#F7F7F5" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#111113" media="(prefers-color-scheme: dark)" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Gelir Gider" />
+  <meta name="description" content="Sade ve minimalist kişisel gelir gider takip uygulaması." />
+  <title>Gelir &amp; Gider</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="app-header">
+      <h1 class="app-title">Gelir &amp; Gider</h1>
+      <span class="tx-count" id="tx-count" aria-live="polite">0 kayıt</span>
+    </header>
+
+    <!-- Üst Özet Kartı -->
+    <section class="card summary-card" aria-label="Bakiye Özeti">
+      <div class="balance-block">
+        <span class="label">Net Bakiye</span>
+        <strong class="balance-value" id="net-balance">₺0,00</strong>
+      </div>
+      <div class="summary-divider" aria-hidden="true"></div>
+      <div class="summary-grid">
+        <div class="summary-item">
+          <span class="label">
+            <span class="dot dot-income" aria-hidden="true"></span>
+            Toplam Gelir
+          </span>
+          <strong class="summary-value income" id="total-income">₺0,00</strong>
+        </div>
+        <div class="summary-item">
+          <span class="label">
+            <span class="dot dot-expense" aria-hidden="true"></span>
+            Toplam Gider
+          </span>
+          <strong class="summary-value expense" id="total-expense">₺0,00</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- İşlem Ekleme Formu -->
+    <section class="card form-card" aria-label="Yeni İşlem Ekle">
+      <form id="tx-form" novalidate>
+        <div class="segmented" role="radiogroup" aria-label="İşlem Türü">
+          <button
+            type="button"
+            class="seg-btn active"
+            data-type="expense"
+            role="radio"
+            aria-checked="true"
+          >
+            Gider
+          </button>
+          <button
+            type="button"
+            class="seg-btn"
+            data-type="income"
+            role="radio"
+            aria-checked="false"
+          >
+            Gelir
+          </button>
+        </div>
+
+        <div class="field-row">
+          <div class="field field-amount">
+            <label for="amount-input">Tutar</label>
+            <div class="input-wrap">
+              <span class="currency-prefix" aria-hidden="true">₺</span>
+              <input
+                id="amount-input"
+                name="amount"
+                type="text"
+                inputmode="decimal"
+                placeholder="0,00"
+                autocomplete="off"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="field field-title">
+            <label for="title-input">Açıklama</label>
+            <input
+              id="title-input"
+              name="title"
+              type="text"
+              placeholder="Örn: Market, Maaş..."
+              maxlength="80"
+              autocomplete="off"
+              required
+            />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="note-input">
+            Not <span class="optional-tag">(isteğe bağlı)</span>
+          </label>
+          <input
+            id="note-input"
+            name="note"
+            type="text"
+            placeholder="Ek bilgi ekleyebilirsiniz..."
+            maxlength="160"
+            autocomplete="off"
+          />
+        </div>
+
+        <p class="form-error" id="form-error" role="alert" hidden></p>
+
+        <button type="submit" class="submit-btn" id="submit-btn">
+          Gider Ekle
+        </button>
+      </form>
+    </section>
+
+    <!-- İşlem Listesi -->
+    <section class="list-section" aria-label="İşlem Geçmişi">
+      <div class="list-header">
+        <h2 class="section-title">İşlemler</h2>
+        <div class="filter-pills" role="tablist" aria-label="İşlem Filtresi">
+          <button type="button" class="pill active" data-filter="all" role="tab" aria-selected="true">Tümü</button>
+          <button type="button" class="pill" data-filter="income" role="tab" aria-selected="false">Gelir</button>
+          <button type="button" class="pill" data-filter="expense" role="tab" aria-selected="false">Gider</button>
+        </div>
+      </div>
+
+      <ul class="tx-list" id="tx-list"></ul>
+
+      <div class="empty-state" id="empty-state" hidden>
+        <p class="empty-title">Henüz kayıt yok</p>
+        <p class="empty-sub">Yukarıdan ilk gelir veya giderinizi ekleyebilirsiniz.</p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Geri Al Bildirimi -->
+  <div class="toast" id="undo-toast" role="status" aria-live="polite" hidden>
+    <span id="toast-message">Kayıt silindi</span>
+    <button type="button" class="toast-action" id="undo-btn">Geri Al</button>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
