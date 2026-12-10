@@ -43,6 +43,11 @@ const els = {
   undoToast: document.getElementById("undo-toast"),
   toastMessage: document.getElementById("toast-message"),
   undoBtn: document.getElementById("undo-btn"),
+  exportXlsxBtn: document.getElementById("export-xlsx-btn"),
+  exportPdfBtn: document.getElementById("export-pdf-btn"),
+  shareJsonBtn: document.getElementById("share-json-btn"),
+  importJsonBtn: document.getElementById("import-json-btn"),
+  importFileInput: document.getElementById("import-file-input"),
 };
 
 function loadTransactions() {
@@ -137,7 +142,7 @@ function setFilter(filter) {
   renderList();
 }
 
-function renderSummary() {
+function computeTotals() {
   let income = 0;
   let expense = 0;
 
@@ -150,6 +155,15 @@ function renderSummary() {
   }
 
   const net = Math.round((income - expense) * 100) / 100;
+  return {
+    income: Math.round(income * 100) / 100,
+    expense: Math.round(expense * 100) / 100,
+    net,
+  };
+}
+
+function renderSummary() {
+  const { income, expense, net } = computeTotals();
 
   els.totalIncome.textContent = currencyFormatter.format(income);
   els.totalExpense.textContent = currencyFormatter.format(expense);
@@ -236,16 +250,19 @@ function renderAll() {
   renderList();
 }
 
-function showUndoToast(title) {
+function showToast(message, { showUndo = false } = {}) {
   if (state.toastTimer) {
     clearTimeout(state.toastTimer);
   }
-  els.toastMessage.textContent = `"${title}" silindi`;
+  els.toastMessage.textContent = message;
+  els.undoBtn.hidden = !showUndo;
   els.undoToast.hidden = false;
 
   state.toastTimer = setTimeout(() => {
     els.undoToast.hidden = true;
-    state.lastDeleted = null;
+    if (showUndo) {
+      state.lastDeleted = null;
+    }
     state.toastTimer = null;
   }, 4500);
 }
@@ -258,7 +275,7 @@ function deleteTransaction(id) {
   state.lastDeleted = { item: removed, index };
   saveTransactions();
   renderAll();
-  showUndoToast(removed.title);
+  showToast(`"${removed.title}" silindi`, { showUndo: true });
 }
 
 function undoDelete() {
@@ -330,6 +347,76 @@ function registerServiceWorker() {
   }
 }
 
+function handleExportXlsx() {
+  if (state.transactions.length === 0) {
+    showToast("Dışa aktarılacak kayıt yok");
+    return;
+  }
+  window.GelirGiderIO.exportTransactionsXlsx(state.transactions, computeTotals());
+  showToast("Excel dosyası indirildi");
+}
+
+function handleExportPdf() {
+  if (state.transactions.length === 0) {
+    showToast("Dışa aktarılacak kayıt yok");
+    return;
+  }
+  window.GelirGiderIO.exportTransactionsPdf(
+    state.transactions,
+    computeTotals(),
+    currencyFormatter
+  );
+  showToast("PDF raporu indirildi");
+}
+
+async function handleShareJson() {
+  if (state.transactions.length === 0) {
+    showToast("Paylaşılacak kayıt yok");
+    return;
+  }
+  const result = await window.GelirGiderIO.shareTransactionsJson(state.transactions);
+  if (result === "downloaded") {
+    showToast("Kayıt dosyası indirildi");
+  } else if (result === "shared") {
+    showToast("Kayıt dosyası paylaşıldı");
+  }
+}
+
+async function handleImportFileChange(event) {
+  const file = event.target.files && event.target.files[0];
+  event.target.value = "";
+  if (!file) return;
+
+  try {
+    const rawText = await file.text();
+    const imported = window.GelirGiderIO.parseImportedJson(rawText);
+    const existingIds = new Set(state.transactions.map((tx) => tx.id));
+
+    let addedCount = 0;
+    for (const tx of imported) {
+      if (!existingIds.has(tx.id)) {
+        state.transactions.push(tx);
+        existingIds.add(tx.id);
+        addedCount += 1;
+      }
+    }
+
+    if (addedCount === 0) {
+      showToast("Dosyadaki kayıtlar zaten mevcut");
+      return;
+    }
+
+    state.transactions.sort(
+      (a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+    saveTransactions();
+    renderAll();
+    showToast(`${addedCount} yeni kayıt eklendi`);
+  } catch (err) {
+    showToast(err instanceof Error ? err.message : "Dosya içe aktarılamadı");
+  }
+}
+
 function init() {
   els.typeButtons.forEach((btn) => {
     btn.addEventListener("click", () => setType(btn.dataset.type));
@@ -343,6 +430,12 @@ function init() {
   els.amountInput.addEventListener("input", clearError);
   els.titleInput.addEventListener("input", clearError);
   els.undoBtn.addEventListener("click", undoDelete);
+
+  els.exportXlsxBtn.addEventListener("click", handleExportXlsx);
+  els.exportPdfBtn.addEventListener("click", handleExportPdf);
+  els.shareJsonBtn.addEventListener("click", handleShareJson);
+  els.importJsonBtn.addEventListener("click", () => els.importFileInput.click());
+  els.importFileInput.addEventListener("change", handleImportFileChange);
 
   setType("expense");
   renderAll();

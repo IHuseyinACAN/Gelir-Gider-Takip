@@ -515,3 +515,52 @@ body {
   cursor: pointer;
   padding: 2px 4px;
 }
+
+/* Rapor & Veri Paylaşımı */
+.tools-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+
+.tools-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+@media (max-width: 340px) {
+  .tools-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.tool-btn {
+  appearance: none;
+  border: 1px solid var(--border);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  min-height: 42px;
+  padding: 8px 10px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  transition: background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.tool-btn:hover {
+  background: var(--surface-muted);
+  border-color: var(--text-muted);
+}
+
+.tool-btn:active {
+  transform: scale(0.99);
+}
+
+.tool-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

@@ -142,14 +142,40 @@
         <p class="empty-sub">Yukarıdan ilk gelir veya giderinizi ekleyebilirsiniz.</p>
       </div>
     </section>
+
+    <!-- Dışa Aktar ve Paylaş -->
+    <section class="card tools-card" aria-label="Dışa Aktar ve Veri Paylaşımı">
+      <h2 class="section-title">Rapor &amp; Veri Paylaşımı</h2>
+      <div class="tools-grid">
+        <button type="button" class="tool-btn" id="export-xlsx-btn">
+          Excel İndir (.xlsx)
+        </button>
+        <button type="button" class="tool-btn" id="export-pdf-btn">
+          PDF İndir
+        </button>
+        <button type="button" class="tool-btn" id="share-json-btn">
+          Kayıt Paylaş (.json)
+        </button>
+        <button type="button" class="tool-btn" id="import-json-btn">
+          Dosyadan Ekle
+        </button>
+      </div>
+      <input
+        type="file"
+        id="import-file-input"
+        accept=".json,application/json"
+        hidden
+      />
+    </section>
   </main>
 
-  <!-- Geri Al Bildirimi -->
+  <!-- Bildirim -->
   <div class="toast" id="undo-toast" role="status" aria-live="polite" hidden>
     <span id="toast-message">Kayıt silindi</span>
     <button type="button" class="toast-action" id="undo-btn">Geri Al</button>
   </div>
 
+  <script src="export-import.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

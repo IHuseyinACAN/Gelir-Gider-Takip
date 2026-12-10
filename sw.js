@@ -1,8 +1,9 @@
-const CACHE_NAME = "sade-gelir-gider-v1";
+const CACHE_NAME = "sade-gelir-gider-v2";
 const ASSETS = [
   "./",
   "./index.html",
   "./styles.css",
+  "./export-import.js",
   "./app.js",
   "./manifest.json",
   "./icons/icon.svg",
